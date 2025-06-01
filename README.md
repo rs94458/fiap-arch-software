@@ -1,3 +1,19 @@
+# Grupo 273 - Desafio SOAT Tech
+
+## Integrantes
+- Shayna Bauer Albuquerque (RM362653) - Discord: shaynabauer
+- Juan Pablo Neres de Lima (RM361411) - Discord: juanjohnny
+- Rafael Petherson Sampaio (RM364885) - Discord: tupanrps7477
+- Gustavo Silva Chaves Do Nascimento (RM361477) - Discord: gustavosilva2673
+- Paulo Victor Cavalcante de Lima Gomes (RM363260) - Discord: pauloc#5255
+
+## Links Importantes
+- [Repositório GitHub](https://github.com/cavalcante001/tech-chalenge)
+- [Miro](https://miro.com/app/board/uXjVIG4piQ4=/?share_link_id=343448075485)
+- [Vídeo](https://vimeo.com/manage/videos/1089171665/127f9a6191)
+
+---
+
 # Desafio SOAT Tech
 
 ## Como Executar o Projeto
