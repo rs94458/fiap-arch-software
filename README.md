@@ -1,5 +1,59 @@
 # Grupo 273 - Desafio SOAT Tech
 
+## Sobre o Projeto
+
+Este projeto é um sistema de autoatendimento para uma lanchonete em expansão, desenvolvido como parte do Tech Challenge da SOAT. O sistema visa resolver os desafios de gestão de pedidos e atendimento ao cliente, oferecendo uma solução completa para autoatendimento e gerenciamento de pedidos.
+
+### Objetivos
+
+O sistema tem como principais objetivos:
+
+1. **Autoatendimento Eficiente**
+   - Permitir que clientes realizem pedidos de forma autônoma
+   - Oferecer interface intuitiva para seleção de produtos
+   - Facilitar a personalização de pedidos
+   - Integrar sistema de pagamento via QR Code (Mercado Pago)
+
+2. **Gestão de Pedidos**
+   - Controlar o fluxo de pedidos desde a recepção até a entrega
+   - Monitorar o status dos pedidos em tempo real
+   - Gerenciar filas de preparação
+   - Notificar clientes sobre o status de seus pedidos
+
+3. **Administração do Estabelecimento**
+   - Gerenciar cadastro de clientes
+   - Controlar produtos e categorias
+   - Monitorar pedidos em andamento
+   - Acompanhar tempo de espera
+
+4. **Experiência do Cliente**
+   - Permitir identificação via CPF
+   - Oferecer cadastro simplificado
+   - Facilitar o acompanhamento do pedido
+   - Garantir transparência no processo
+
+### Funcionalidades Principais
+
+- **Pedidos**
+  - Seleção de produtos por categoria (Lanche, Acompanhamento, Bebida, Sobremesa)
+  - Personalização de pedidos
+  - Identificação do cliente (CPF, cadastro ou anônimo)
+
+- **Pagamento**
+  - Integração com Mercado Pago
+  - Pagamento via QR Code
+
+- **Acompanhamento**
+  - Monitoramento em tempo real do status do pedido
+  - Status: Recebido, Em preparação, Pronto, Finalizado
+  - Notificações de conclusão
+
+- **Administração**
+  - Gestão de clientes
+  - Controle de produtos e categorias
+  - Monitoramento de pedidos
+  - Análise de tempo de espera
+
 ## Integrantes
 - Shayna Bauer Albuquerque (RM362653) - Discord: shaynabauer
 - Juan Pablo Neres de Lima (RM361411) - Discord: juanjohnny
