@@ -10,10 +10,6 @@ init:
 	@echo "Starting api-dev in foreground..."
 	docker compose up api-dev
 
-run:
-	@echo "Starting the application locally..."
-	npm run start:dev
-
 clean:
 	@echo "Stopping and removing all containers..."
 	docker compose down --rmi all

@@ -55,32 +55,31 @@ choco install make
 cp .env.example .env
 ```
 
-2. Para iniciar os containers, use o comando:
+2. Para iniciar a aplicação, use o comando:
 ```bash
 make init
 ```
+Este comando irá:
+- Iniciar os containers Docker
+- Executar as migrações do banco de dados
+- Iniciar a aplicação
 
-3. Para executar a aplicação, use o comando:
-```bash
-make run
-```
-
-4. Acesse a aplicação em:
+3. Acesse a aplicação em:
 ```
 http://localhost:3000
 ```
 
-5. Acesse a documentação Swagger em:
+4. Acesse a documentação Swagger em:
 ```
 http://localhost:3000/docs
 ```
 
-6. Caso queira criar uma migração, use o comando:
+5. Caso queira criar uma migração, use o comando:
 ```
 make migrate-create -- name=nomeDaSuaMigracao
 ```
 
-7. Caso queira limpar os containers, use o comando:
+6. Caso queira limpar os containers, use o comando:
 ```bash
 make clean
 ```
