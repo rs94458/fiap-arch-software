@@ -1,0 +1,10 @@
+import { Product } from "src/core/products/entities/product";
+
+export abstract class IProductDataSource {
+    abstract save(product: Product): Promise<Product>
+    abstract findAll(): Promise<any[]>
+    abstract findById(id: string): Promise<Product | null>
+    abstract delete(id: string): Promise<void>
+    abstract findByCategory(categoryId: string): Promise<any[]>
+    abstract findManyByIds(ids: string[]): Promise<Product[]>
+}

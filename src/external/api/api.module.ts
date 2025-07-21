@@ -1,0 +1,20 @@
+import { Module } from '@nestjs/common';
+import { NestJSCategoriesController } from './controllers/nestjs-categories.controller';
+import { NestJSCustomerController } from './controllers/nestjs-customer.controller';
+import { NestJSOrdersController } from './controllers/nestjs-orders.controller';
+import { NestJSProductsController } from './controllers/nestjs-products.controller';
+import { NestJSWebhookController } from './controllers/nestjs-webhook.controller';
+import { DatabaseModule } from '../datasource/database.module';
+
+@Module({
+  imports: [DatabaseModule],
+  controllers: [
+    NestJSCategoriesController,
+    NestJSCustomerController,
+    NestJSOrdersController,
+    NestJSProductsController,
+    NestJSWebhookController,
+  ],
+})
+
+export class ApiModule {}
