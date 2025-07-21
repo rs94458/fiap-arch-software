@@ -1,10 +1,8 @@
-import { Injectable } from '@nestjs/common';
+import { IdGenerator } from 'src/interfaces/id-generator';
 import { Product } from '../product';
 import { ProductStock } from '../value-objects/product-stock';
-import { randomUUID } from 'crypto';
-
-@Injectable()
 export class ProductFactory {
+  constructor(private readonly idGenerator: IdGenerator) {}
   create(
     name: string,
     description: string,
@@ -17,7 +15,7 @@ export class ProductFactory {
     const now = new Date();
 
     return new Product(
-      randomUUID(),
+      this.idGenerator.generate(),
       name,
       description,
       price,

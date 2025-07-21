@@ -11,4 +11,8 @@ export class CategoryGateway {
     async findAll(): Promise<Category[]> {
         return this.dataSource.findAll();
     }
+
+    async findById(id: string): Promise<Category> {
+        return this.dataSource.findById(id);
+    }
 }

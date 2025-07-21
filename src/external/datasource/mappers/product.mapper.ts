@@ -30,6 +30,7 @@ export class ProductMapper {
     entity.stock = product.stock.value;
     entity.createdAt = product.createdAt;
     entity.updatedAt = product.updatedAt;
+    entity.image = product.image;
     
     return entity;
   }

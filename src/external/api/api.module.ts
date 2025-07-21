@@ -5,9 +5,10 @@ import { NestJSOrdersController } from './controllers/nestjs-orders.controller';
 import { NestJSProductsController } from './controllers/nestjs-products.controller';
 import { NestJSWebhookController } from './controllers/nestjs-webhook.controller';
 import { DatabaseModule } from '../datasource/database.module';
+import { ProvidersModule } from '../providers/providers.module';
 
 @Module({
-  imports: [DatabaseModule],
+  imports: [DatabaseModule, ProvidersModule],
   controllers: [
     NestJSCategoriesController,
     NestJSCustomerController,
