@@ -1,0 +1,18 @@
+import { ICustomerDataSource } from "src/interfaces/customer-datasource";
+import { Customer } from "../../entities/customer";
+
+export class CustomersGateway {
+    datasource: ICustomerDataSource
+
+    constructor(datasource: ICustomerDataSource) {
+        this.datasource = datasource;
+    }
+
+    async findAll(): Promise<Customer[]> {
+        return this.datasource.findAll();
+    }
+
+    async findByCpf(cpf: string): Promise<Customer> {
+        return await this.datasource.findByCpf(cpf);
+    }
+}
