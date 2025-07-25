@@ -15,4 +15,8 @@ export class CustomersGateway {
     async findByCpf(cpf: string): Promise<Customer> {
         return await this.datasource.findByCpf(cpf);
     }
+
+    async save(customer: Customer): Promise<Customer> {
+        return await this.datasource.save(customer);
+    }
 }
