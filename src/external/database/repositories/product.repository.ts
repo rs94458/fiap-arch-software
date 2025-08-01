@@ -19,7 +19,7 @@ export class OrmProductRepository implements IProductDataSource {
     return ProductMapper.toDomain(newEntity);
   }
 
-  async findAll(): Promise<any[]> {
+  async findAll(): Promise<Product[]> {
     const entities = await this.productRepository.find();
     return entities.map(ProductMapper.toDomain);
   }
@@ -32,7 +32,7 @@ export class OrmProductRepository implements IProductDataSource {
     return ProductMapper.toDomain(entity);
   }
 
-  async findByCategory(categoryId: string): Promise<any[]> {
+  async findByCategory(categoryId: string): Promise<Product[]> {
     const entities = await this.productRepository.find({ 
       where: { category_id: categoryId } 
     });
@@ -46,5 +46,10 @@ export class OrmProductRepository implements IProductDataSource {
   async findManyByIds(ids: string[]): Promise<Product[]> {
     const entities = await this.productRepository.find({ where: { id: In(ids) } });
     return entities.map(ProductMapper.toDomain);
+  }
+
+  async update(product: Product): Promise<void> {
+    const productEntity = ProductMapper.toPersistence(product);
+    await this.productRepository.save(productEntity);
   }
 }

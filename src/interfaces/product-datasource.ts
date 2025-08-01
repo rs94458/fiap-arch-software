@@ -6,4 +6,5 @@ export abstract class IProductDataSource {
     abstract delete(id: string): Promise<void>
     abstract findByCategory(categoryId: string): Promise<Product[]>
     abstract findManyByIds(ids: string[]): Promise<Product[]>
+    abstract update(product: Product): Promise<void>
 }
