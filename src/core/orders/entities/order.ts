@@ -1,5 +1,5 @@
-import { OrderItem } from './order-item';
-import { OrderStatus } from './value-objects/order-status';
+import { OrderItem } from 'src/core/orders/entities/orders-item';
+import { OrderStatus } from 'src/core/orders/entities/orders-status';
 
 export class Order {
   public items = new Array<OrderItem>();
