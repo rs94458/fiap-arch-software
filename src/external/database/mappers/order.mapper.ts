@@ -1,8 +1,8 @@
 import { OrderEntity } from '../entities/order.entity';
 import { Order } from 'src/core/orders/entities/order';
-import { OrderStatus } from 'src/core/orders/entities/orders-status';
+import { OrderStatus } from 'src/core/orders/entities/order-status';
 import { OrderItemEntity } from '../entities/order-item.entity';
-import { OrderItem } from 'src/core/orders/entities/orders-item';
+import { OrderItem } from 'src/core/orders/entities/order-item';
 
 export class OrderMapper {
   static toDomain(orderEntity: OrderEntity) {

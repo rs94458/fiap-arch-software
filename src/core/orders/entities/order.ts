@@ -1,5 +1,5 @@
-import { OrderItem } from 'src/core/orders/entities/orders-item';
-import { OrderStatus } from 'src/core/orders/entities/orders-status';
+import { OrderItem } from 'src/core/orders/entities/order-item';
+import { OrderStatus } from 'src/core/orders/entities/order-status';
 
 export class Order {
   public items = new Array<OrderItem>();
@@ -82,5 +82,11 @@ export class Order {
 
   set amountPaid(value: number | null) {
     this._amountPaid = value;
+  }
+
+  setPaymentDetails(transactionCode: string, paidAt: Date, amountPaid: number) {
+    this._transactionCode = transactionCode;
+    this._paidAt = paidAt;
+    this._amountPaid = amountPaid;
   }
 }

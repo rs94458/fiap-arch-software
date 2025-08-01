@@ -1,8 +1,8 @@
 import { Injectable } from '@nestjs/common';
 import { Order } from '../order';
-import { OrderStatus } from 'src/core/orders/entities/orders-status';
+import { OrderStatus } from 'src/core/orders/entities/order-status';
 import { randomUUID } from 'crypto';
-import { OrderItem } from '../orders-item';
+import { OrderItem } from '../order-item';
 import { Product } from 'src/core/products/entities/product';
 
 @Injectable()
