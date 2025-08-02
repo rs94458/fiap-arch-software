@@ -1,5 +1,6 @@
 import { Order } from '../../entities/order';
 import { OrderGateway } from '../../operation/gateways/orders-gateway';
+import { PaymentGateway, PaymentQRCodeRequest } from '../../../../interfaces/payment-gateway';
 
 export interface PaymentQRCodeResponse {
   qr_data: string;
@@ -11,7 +12,7 @@ export class GetOrderPaymentQRCodeQuery {
   static async execute(
     orderId: string,
     orderGateway: OrderGateway,
-    mercadoPagoService?: any, // Interface para o serviço do MP
+    paymentGateway?: PaymentGateway, // Interface Clean Architecture
   ): Promise<PaymentQRCodeResponse> {
     
     // Buscar pedido
@@ -25,17 +26,17 @@ export class GetOrderPaymentQRCodeQuery {
       throw new Error(`Cannot generate QR Code for order with status '${order.status.value}'. QR Code can only be generated for orders with status 'pending'.`);
     }
 
-    // Integrar com Mercado Pago para gerar QR code válido
-    if (mercadoPagoService) {
+    // Integrar com Payment Gateway para gerar QR code válido (Clean Architecture)
+    if (paymentGateway) {
       try {
-        const qrCodeRequest = {
+        const qrCodeRequest: PaymentQRCodeRequest = {
           orderId: orderId,
           amount: order.total,
           title: `Pedido Tech Challenge #${orderId.substring(0, 8)}`,
           description: `Pagamento do pedido com ${order.items.length} item(s)`
         };
 
-        const mpResponse = await mercadoPagoService.createQRCode(qrCodeRequest);
+        const mpResponse = await paymentGateway.generateQRCode(qrCodeRequest);
         
         console.log(`QR Code do Mercado Pago gerado para pedido ${orderId}. Aguardando pagamento via webhook.`);
         
@@ -45,7 +46,7 @@ export class GetOrderPaymentQRCodeQuery {
           amount: order.total,
         };
       } catch (error) {
-        console.error('Erro ao gerar QR code com Mercado Pago:', error);
+        console.error('Erro ao gerar QR code com Payment Gateway:', error);
         // Fallback para QR code mock em caso de erro
       }
     }

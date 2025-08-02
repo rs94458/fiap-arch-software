@@ -11,6 +11,7 @@ import { OrderIdPresenter } from "../presenters/orders-id-presenter";
 import { ProductGateway } from "src/core/products/operation/gateways/product-gateway";
 import { IProductDataSource } from "src/interfaces/product-datasource";
 import { OrderFactory } from "../../entities/factories/orders.factory";
+import { PaymentGateway } from "src/interfaces/payment-gateway";
 
 export class OrdersController {
     static async create(
@@ -55,9 +56,9 @@ export class OrdersController {
         return OrdersPresenter.toDTOList(orders);
     }
 
-    static async generatePaymentQRCode(id: string, orderDataSource: IOrderDataSource, mercadoPagoService?: any) {
+    static async generatePaymentQRCode(id: string, orderDataSource: IOrderDataSource, paymentGateway?: PaymentGateway) {
         const orderGateway = new OrderGateway(orderDataSource);
-        return await GetOrderPaymentQRCodeQuery.execute(id, orderGateway, mercadoPagoService);
+        return await GetOrderPaymentQRCodeQuery.execute(id, orderGateway, paymentGateway);
     }
 
     static async updateStatus(

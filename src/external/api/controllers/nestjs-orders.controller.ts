@@ -20,7 +20,7 @@ import { GetOrdersQueryDto } from '../dtos/get-orders-query.dto';
 import { IOrderDataSource } from 'src/interfaces/order-datasource';
 import { IProductDataSource } from 'src/interfaces/product-datasource';
 import { OrderFactory } from 'src/core/orders/entities/factories/orders.factory';
-import { MercadoPagoService } from '../../providers/mercadopago.service';
+import { MercadoPagoGateway } from '../../gateways/mercadopago/mercadopago.gateway';
 
 @Controller('orders')
 export class NestJSOrdersController {
@@ -28,7 +28,7 @@ export class NestJSOrdersController {
     private readonly orderDataSource: IOrderDataSource,
     private readonly productDataSource: IProductDataSource,
     private readonly orderFactory: OrderFactory,
-    private readonly mercadoPagoService: MercadoPagoService,
+    private readonly mercadoPagoGateway: MercadoPagoGateway,
   ) {}
 
   @Post()
@@ -242,7 +242,7 @@ export class NestJSOrdersController {
   })
   async generatePaymentQRCode(@Param('id') id: string) {
     try {
-      return await OrdersController.generatePaymentQRCode(id, this.orderDataSource, this.mercadoPagoService);
+      return await OrdersController.generatePaymentQRCode(id, this.orderDataSource, this.mercadoPagoGateway);
     } catch (error) {
       if (error.message === 'Order not found') {
         throw new NotFoundException('Pedido não encontrado');
