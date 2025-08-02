@@ -112,6 +112,26 @@ export class NestJSOrdersController {
     }
   }
 
+  @Get('kitchen')
+  @ApiOperation({ 
+    summary: 'Lista pedidos para a cozinha',
+    description: 'Retorna todos os pedidos em andamento ordenados por prioridade:\n' +
+      '1. ready > 2. preparing > 3. received\n' +
+      'Em cada status, os pedidos são ordenados do mais antigo para o mais novo.\n' +
+      'Pedidos com status Finalizado ou Pendente não aparecem nesta lista.'
+  })
+  @ApiResponse({
+    status: HttpStatus.OK,
+    description: 'Lista de pedidos para a cozinha',
+  })
+  async findKitchenOrders() {
+    try {
+      return await OrdersController.findKitchenOrders(this.orderDataSource);
+    } catch (error) {
+      throw new BadRequestException(error.message);
+    }
+  }
+
   @Get(':id')
   @ApiOperation({ summary: 'Buscar pedido por ID' })
   @ApiParam({ name: 'id', description: 'ID do pedido' })
@@ -173,26 +193,6 @@ export class NestJSOrdersController {
 
       const params: GetOrdersQueryParams = { status };
       return await OrdersController.findAll(params, this.orderDataSource);
-    } catch (error) {
-      throw new BadRequestException(error.message);
-    }
-  }
-
-  @Get('kitchen')
-  @ApiOperation({ 
-    summary: 'Lista pedidos para a cozinha',
-    description: 'Retorna todos os pedidos em andamento ordenados por prioridade:\n' +
-      '1. ready > 2. preparing > 3. received\n' +
-      'Em cada status, os pedidos são ordenados do mais antigo para o mais novo.\n' +
-      'Pedidos com status Finalizado ou Pendente não aparecem nesta lista.'
-  })
-  @ApiResponse({
-    status: HttpStatus.OK,
-    description: 'Lista de pedidos para a cozinha',
-  })
-  async findKitchenOrders() {
-    try {
-      return await OrdersController.findKitchenOrders(this.orderDataSource);
     } catch (error) {
       throw new BadRequestException(error.message);
     }

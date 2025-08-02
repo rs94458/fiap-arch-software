@@ -33,14 +33,18 @@ export class OrmOrderRepository implements IOrderDataSource {
   }
 
   async findAll(): Promise<Order[]> {
-    const orderEntities = await this.orderRepository.find({ relations: ['items'] });
+    const orderEntities = await this.orderRepository.find({ 
+      relations: ['items'],
+      order: { createdAt: 'ASC' } // Ordenar do mais antigo para o mais novo
+    });
     return orderEntities.map(OrderMapper.toDomain);
   }
 
   async findByStatus(status: 'pending' | 'received' | 'preparing' | 'ready' | 'finished'): Promise<Order[]> {
     const orderEntities = await this.orderRepository.find({ 
       where: { status }, 
-      relations: ['items'] 
+      relations: ['items'],
+      order: { createdAt: 'ASC' } // Ordenar do mais antigo para o mais novo
     });
     return orderEntities.map(OrderMapper.toDomain);
   }
