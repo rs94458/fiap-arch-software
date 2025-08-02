@@ -55,9 +55,9 @@ export class OrdersController {
         return OrdersPresenter.toDTOList(orders);
     }
 
-    static async generatePaymentQRCode(id: string, orderDataSource: IOrderDataSource) {
+    static async generatePaymentQRCode(id: string, orderDataSource: IOrderDataSource, mercadoPagoService?: any) {
         const orderGateway = new OrderGateway(orderDataSource);
-        return await GetOrderPaymentQRCodeQuery.execute(id, orderGateway);
+        return await GetOrderPaymentQRCodeQuery.execute(id, orderGateway, mercadoPagoService);
     }
 
     static async updateStatus(

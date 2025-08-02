@@ -20,6 +20,7 @@ import { GetOrdersQueryDto } from '../dtos/get-orders-query.dto';
 import { IOrderDataSource } from 'src/interfaces/order-datasource';
 import { IProductDataSource } from 'src/interfaces/product-datasource';
 import { OrderFactory } from 'src/core/orders/entities/factories/orders.factory';
+import { MercadoPagoService } from '../../providers/mercadopago.service';
 
 @Controller('orders')
 export class NestJSOrdersController {
@@ -27,6 +28,7 @@ export class NestJSOrdersController {
     private readonly orderDataSource: IOrderDataSource,
     private readonly productDataSource: IProductDataSource,
     private readonly orderFactory: OrderFactory,
+    private readonly mercadoPagoService: MercadoPagoService,
   ) {}
 
   @Post()
@@ -199,7 +201,7 @@ export class NestJSOrdersController {
   @Post(':id/payment-qrcode')
   @ApiOperation({ 
     summary: 'Gerar QR code de pagamento',
-    description: 'Gera QR code para pagamento PIX. **Regra de Negócio**: QR Code só pode ser gerado para pedidos com status "pending".'
+    description: 'Gera QR code para pagamento via Mercado Pago. **Regra de Negócio**: QR Code só pode ser gerado para pedidos com status "pending".'
   })
   @ApiParam({ 
     name: 'id', 
@@ -212,10 +214,15 @@ export class NestJSOrdersController {
     description: 'QR code gerado com sucesso',
     schema: {
       properties: {
-        qrCode: {
+        qr_data: {
           type: 'string',
-          example: '00020101021243650016COM.MERCADOLIBRE020130636cd8fce34-5045-43f2-96ff-ab36b717bbad5204000053039865802BR5909Test Test6009SAO PAULO62070503***63045742',
-          description: 'Dados do QR code para pagamento PIX',
+          example: '00020101021243650016COM.MERCADOLIBRE020130636cd8fce34-5045-43f2-96ff-ab36b717bbad5204000053039865802BR5909Tech Loja6009SAO PAULO62070503***63045742',
+          description: 'Dados do QR code para pagamento via Mercado Pago',
+        },
+        in_store_order_id: {
+          type: 'string',
+          example: 'cd8fce34-5045-43f2-96ff-ab36b717bbad',
+          description: 'Identificador do pedido na loja',
         },
         amount: {
           type: 'number',
@@ -235,7 +242,7 @@ export class NestJSOrdersController {
   })
   async generatePaymentQRCode(@Param('id') id: string) {
     try {
-      return await OrdersController.generatePaymentQRCode(id, this.orderDataSource);
+      return await OrdersController.generatePaymentQRCode(id, this.orderDataSource, this.mercadoPagoService);
     } catch (error) {
       if (error.message === 'Order not found') {
         throw new NotFoundException('Pedido não encontrado');

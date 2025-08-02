@@ -3,11 +3,15 @@ import { ApiExcludeEndpoint, ApiTags, ApiOperation, ApiResponse } from '@nestjs/
 import { PaymentReceivedEventHandler, PaymentReceivedEventData } from '../../../core/orders/usecases/events/payment-received.handler';
 import { IOrderDataSource } from '../../../interfaces/order-datasource';
 import { OrderGateway } from '../../../core/orders/operation/gateways/orders-gateway';
+import { MercadoPagoService } from '../../providers/mercadopago.service';
 
 @Controller('webhook')
 @ApiTags('Webhook')
 export class NestJSWebhookController {
-  constructor(private readonly orderDataSource: IOrderDataSource) {}
+  constructor(
+    private readonly orderDataSource: IOrderDataSource,
+    private readonly mercadoPagoService: MercadoPagoService,
+  ) {}
 
   @Post('mercadopago')
   @ApiOperation({ 
@@ -36,22 +40,22 @@ export class NestJSWebhookController {
       // Em uma implementação real, você consultaria a API do Mercado Pago
       // para verificar o status do pagamento usando payload.data.id
       
-      // Para demonstração, vamos simular dados de pagamento
-      const paymentData = await this.simulatePaymentVerification(payload.data.id);
+      // Processar pagamento através do serviço do Mercado Pago
+      const paymentData = await this.mercadoPagoService.getPaymentInfo(payload.data.id);
       
       if (paymentData.status === 'approved') {
         const eventData: PaymentReceivedEventData = {
-          transactionCode: paymentData.transactionCode,
-          orderId: paymentData.orderId,
-          paidAt: new Date(),
-          amountPaid: paymentData.amount,
+          transactionCode: paymentData.id,
+          orderId: paymentData.external_reference, // ID do pedido vem do external_reference
+          paidAt: new Date(paymentData.date_approved),
+          amountPaid: paymentData.transaction_amount,
         };
 
         const orderGateway = new OrderGateway(this.orderDataSource);
         await PaymentReceivedEventHandler.handle(eventData, orderGateway);
 
-        console.log(`Pagamento processado com sucesso para pedido ${paymentData.orderId}`);
-        return { status: 'processed', orderId: paymentData.orderId };
+        console.log(`Pagamento processado com sucesso para pedido ${paymentData.external_reference}`);
+        return { status: 'processed', orderId: paymentData.external_reference };
       } else {
         console.log(`Pagamento rejeitado ou pendente: ${paymentData.status}`);
         return { status: 'ignored', reason: `Payment status: ${paymentData.status}` };

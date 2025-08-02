@@ -81,7 +81,7 @@ Esta documentação detalha todos os casos de uso do módulo Orders implementado
 - **Integração**: Mercado Pago Gateway
 - **Regras de Negócio**:
   - Pedido deve estar em status `pending`
-  - Gera QR Code para pagamento PIX
+  - Gera QR Code para pagamento via Mercado Pago
   - Webhook processará confirmação
 - **Resposta**:
 ```json
