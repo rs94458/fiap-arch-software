@@ -5,15 +5,16 @@ export class GetKitchenOrdersQuery {
   static async execute(
     orderGateway: OrderGateway,
   ): Promise<Order[]> {
-    // Kitchen orders são pedidos que estão em preparação (status 'received' e 'preparing')
-    // Seguindo a lógica definida:
-    // - 'received': pedidos que tiveram pagamento aprovado
-    // - 'preparing': pedidos que estão sendo preparados
+    // Kitchen orders conforme documentação:
+    // Prioridade: ready > preparing > received
+    // Em cada status, ordenar do mais antigo para o mais novo
+    // Exclui status finished e pending
     
-    const receivedOrders = await orderGateway.findByStatus('received');
+    const readyOrders = await orderGateway.findByStatus('ready');
     const preparingOrders = await orderGateway.findByStatus('preparing');
+    const receivedOrders = await orderGateway.findByStatus('received');
     
-    // Combinar ambos os arrays e ordenar por data de criação se necessário
-    return [...receivedOrders, ...preparingOrders];
+    // Retornar na ordem de prioridade: ready primeiro, depois preparing, depois received
+    return [...readyOrders, ...preparingOrders, ...receivedOrders];
   }
 }

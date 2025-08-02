@@ -15,24 +15,28 @@ export class GetOrdersQuery {
     const requestedStatus = params.status || OrderStatusFilter.ALL;
     
     switch (requestedStatus) {
-      case OrderStatusFilter.RECEIVED:
-        // Recebido: trazer todos os Pedidos Criados (status 'pending')
+      case OrderStatusFilter.PENDING:
+        // Pedidos aguardando pagamento
         return await orderGateway.findByStatus('pending');
         
-      case OrderStatusFilter.PREPARING:
-        // Em preparação: trazer os Pedidos que o pagamento foi aprovado (status 'received')
+      case OrderStatusFilter.RECEIVED:
+        // Pedidos com pagamento confirmado, aguardando preparação
         return await orderGateway.findByStatus('received');
         
-      case OrderStatusFilter.READY:
-        // Pronto: trazer os Pedidos cujo status foi alterado para 'preparing'
+      case OrderStatusFilter.PREPARING:
+        // Pedidos em preparação na cozinha
         return await orderGateway.findByStatus('preparing');
         
-      case OrderStatusFilter.FINISHED:
-        // Finalizado: trazer os Pedidos cujo status foi alterado para 'ready'
+      case OrderStatusFilter.READY:
+        // Pedidos prontos para entrega
         return await orderGateway.findByStatus('ready');
         
+      case OrderStatusFilter.FINISHED:
+        // Pedidos finalizados/entregues
+        return await orderGateway.findByStatus('finished');
+        
       case OrderStatusFilter.ALL:
-        // Todos: trazer todos os pedidos com seus devidos status
+        // Todos os pedidos
         return await orderGateway.findAll();
         
       default:

@@ -22,6 +22,11 @@ export class PaymentReceivedEventHandler {
       throw new Error(`Order ${eventData.orderId} not found`);
     }
 
+    // Verificar se pedido está em status válido para receber pagamento
+    if (order.status.value !== 'pending') {
+      throw new Error(`Cannot process payment for order ${eventData.orderId} with status '${order.status.value}'. Order must be 'pending' to receive payment.`);
+    }
+
     // Verificar se valor pago está correto
     if (eventData.amountPaid < order.total) {
       throw new Error(`Payment amount (${eventData.amountPaid}) is less than order total (${order.total})`);

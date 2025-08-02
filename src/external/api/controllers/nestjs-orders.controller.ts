@@ -30,29 +30,71 @@ export class NestJSOrdersController {
   ) {}
 
   @Post()
-  @ApiOperation({ summary: 'Criar novo pedido' })
+  @ApiOperation({ summary: 'Criar um novo pedido' })
   @ApiResponse({
     status: HttpStatus.CREATED,
     description: 'Pedido criado com sucesso',
+    schema: {
+      type: 'object',
+      properties: {
+        id: {
+          type: 'string',
+          example: 'cd8fce34-5045-43f2-96ff-ab36b717bbad',
+          description: 'ID único do pedido criado'
+        }
+      }
+    }
   })
   @ApiBody({
+    description: 'Dados para criação do pedido. O customerId é opcional, pode receber apenas 1 produto ou combo com múltiplos produtos.',
     schema: {
       type: 'object',
       required: ['items'],
       properties: {
-        customerId: { type: 'string' },
+        customerId: { 
+          type: 'string',
+          example: '3f69217b-d5a0-4dd3-9005-719277ea325b',
+          description: 'ID do cliente (opcional)'
+        },
         items: {
           type: 'array',
+          description: 'Lista de produtos do pedido',
           items: {
             type: 'object',
             required: ['productId', 'quantity'],
             properties: {
-              productId: { type: 'string' },
-              quantity: { type: 'number' },
+              productId: { 
+                type: 'string',
+                description: 'ID do produto',
+                example: 'd79e7d79-c087-4597-8c02-304bbf83b407'
+              },
+              quantity: { 
+                type: 'number',
+                description: 'Quantidade do produto',
+                example: 2,
+                minimum: 1
+              },
             },
           },
         },
       },
+      example: {
+        "customerId": "3f69217b-d5a0-4dd3-9005-719277ea325b",
+        "items": [
+          {
+            "productId": "d79e7d79-c087-4597-8c02-304bbf83b407",
+            "quantity": 2
+          },
+          {
+            "productId": "5d93ee56-5cc8-4d86-b779-8eb6f29c186e",
+            "quantity": 1
+          },
+          {
+            "productId": "f79f4160-e6f0-4458-a287-bdf48b5b4b73",
+            "quantity": 2
+          }
+        ]
+      }
     },
   })
   async create(@Body() createOrderDto: CreateOrderDTO) {
@@ -90,32 +132,146 @@ export class NestJSOrdersController {
     }
   }
 
-  @Patch(':id/status')
-  @ApiOperation({ summary: 'Atualizar status do pedido' })
-  @ApiParam({ name: 'id', description: 'ID do pedido' })
-  @ApiBody({
+  @Get()
+  @ApiOperation({ summary: 'Listar todos os pedidos' })
+  @ApiQuery({
+    name: 'paymentStatus',
+    enum: ['pending', 'received', 'preparing', 'ready', 'finished'],
+    required: false,
+    description: 'Filtrar pedidos por status do pagamento',
+    example: 'received',
+  })
+  @ApiResponse({
+    status: HttpStatus.OK,
+    description: 'Lista de pedidos retornada com sucesso',
+  })
+  async findAll(@Query('paymentStatus') paymentStatus?: string) {
+    try {
+      // Mapear paymentStatus para nosso OrderStatusFilter
+      let status: OrderStatusFilter;
+      switch (paymentStatus) {
+        case 'pending':
+          status = OrderStatusFilter.PENDING;
+          break;
+        case 'received':
+          status = OrderStatusFilter.RECEIVED;
+          break;
+        case 'preparing':
+          status = OrderStatusFilter.PREPARING;
+          break;
+        case 'ready':
+          status = OrderStatusFilter.READY;
+          break;
+        case 'finished':
+          status = OrderStatusFilter.FINISHED;
+          break;
+        default:
+          status = OrderStatusFilter.ALL;
+      }
+
+      const params: GetOrdersQueryParams = { status };
+      return await OrdersController.findAll(params, this.orderDataSource);
+    } catch (error) {
+      throw new BadRequestException(error.message);
+    }
+  }
+
+  @Get('kitchen')
+  @ApiOperation({ 
+    summary: 'Lista pedidos para a cozinha',
+    description: 'Retorna todos os pedidos em andamento ordenados por prioridade:\n' +
+      '1. ready > 2. preparing > 3. received\n' +
+      'Em cada status, os pedidos são ordenados do mais antigo para o mais novo.\n' +
+      'Pedidos com status Finalizado ou Pendente não aparecem nesta lista.'
+  })
+  @ApiResponse({
+    status: HttpStatus.OK,
+    description: 'Lista de pedidos para a cozinha',
+  })
+  async findKitchenOrders() {
+    try {
+      return await OrdersController.findKitchenOrders(this.orderDataSource);
+    } catch (error) {
+      throw new BadRequestException(error.message);
+    }
+  }
+
+  @Post(':id/payment-qrcode')
+  @ApiOperation({ 
+    summary: 'Gerar QR code de pagamento',
+    description: 'Gera QR code para pagamento PIX. **Regra de Negócio**: QR Code só pode ser gerado para pedidos com status "pending".'
+  })
+  @ApiParam({ 
+    name: 'id', 
+    description: 'Identificador único do pedido',
+    type: 'string',
+    example: 'cd8fce34-5045-43f2-96ff-ab36b717bbad'
+  })
+  @ApiResponse({
+    status: HttpStatus.CREATED,
+    description: 'QR code gerado com sucesso',
     schema: {
-      type: 'object',
       properties: {
-        newStatus: {
+        qrCode: {
           type: 'string',
-          enum: ['pending', 'received', 'preparing', 'ready', 'finished'],
+          example: '00020101021243650016COM.MERCADOLIBRE020130636cd8fce34-5045-43f2-96ff-ab36b717bbad5204000053039865802BR5909Test Test6009SAO PAULO62070503***63045742',
+          description: 'Dados do QR code para pagamento PIX',
+        },
+        amount: {
+          type: 'number',
+          example: 42.50,
+          description: 'Valor total do pedido',
         },
       },
     },
   })
   @ApiResponse({
-    status: HttpStatus.OK,
-    description: 'Status do pedido atualizado com sucesso',
+    status: HttpStatus.BAD_REQUEST,
+    description: 'Pedido não pode gerar QR Code no status atual (deve estar "pending")',
   })
-  async updateStatus(
-    @Param('id') id: string,
-    @Body() updateStatusDto: { newStatus: 'pending' | 'received' | 'preparing' | 'ready' | 'finished' },
-  ) {
+  @ApiResponse({
+    status: HttpStatus.NOT_FOUND,
+    description: 'Pedido não encontrado',
+  })
+  async generatePaymentQRCode(@Param('id') id: string) {
+    try {
+      return await OrdersController.generatePaymentQRCode(id, this.orderDataSource);
+    } catch (error) {
+      if (error.message === 'Order not found') {
+        throw new NotFoundException('Pedido não encontrado');
+      }
+      throw new BadRequestException(error.message);
+    }
+  }
+
+  @Patch(':id/prepare')
+  @ApiOperation({ 
+    summary: 'Iniciar preparação do pedido',
+    description: 'Inicia a preparação do pedido na cozinha. **Regra de Negócio**: Preparação só pode começar para pedidos com status "received" (pagamento confirmado).'
+  })
+  @ApiParam({ 
+    name: 'id', 
+    description: 'ID do pedido',
+    type: 'string',
+    example: 'd79e7d79-c087-4597-8c02-304bbf83b407'
+  })
+  @ApiResponse({
+    status: HttpStatus.OK,
+    description: 'Pedido iniciado para preparação com sucesso',
+  })
+  @ApiResponse({
+    status: HttpStatus.BAD_REQUEST,
+    description: 'Pedido não pode iniciar preparação no status atual (deve estar "received")',
+  })
+  @ApiResponse({
+    status: HttpStatus.NOT_FOUND,
+    description: 'Pedido não encontrado',
+  })
+  async prepareOrder(@Param('id') id: string) {
     try {
       const updateOrderStatusDto: UpdateOrderStatusDTO = {
         orderId: id,
-        newStatus: updateStatusDto.newStatus,
+        newStatus: 'preparing',
       };
 
       return await OrdersController.updateStatus(
@@ -130,66 +286,82 @@ export class NestJSOrdersController {
     }
   }
 
-  @Get()
+  @Patch(':id/finalize')
   @ApiOperation({ 
-    summary: 'Listar pedidos por status',
-    description: `
-    Opções de status disponíveis:
-    • received: ${ORDER_STATUS_DESCRIPTIONS[OrderStatusFilter.RECEIVED]}
-    • preparing: ${ORDER_STATUS_DESCRIPTIONS[OrderStatusFilter.PREPARING]} 
-    • ready: ${ORDER_STATUS_DESCRIPTIONS[OrderStatusFilter.READY]}
-    • finished: ${ORDER_STATUS_DESCRIPTIONS[OrderStatusFilter.FINISHED]}
-    • all: ${ORDER_STATUS_DESCRIPTIONS[OrderStatusFilter.ALL]} (padrão)
-    `
+    summary: 'Finalizar preparação do pedido',
+    description: 'Marca o pedido como pronto para entrega. **Regra de Negócio**: Só podemos finalizar pedidos com status "preparing" (em preparação).'
   })
-  @ApiQuery({
-    name: 'status',
-    enum: OrderStatusFilter,
-    enumName: 'OrderStatusFilter',
-    description: 'Filtro por status do pedido',
-    required: false,
-    example: OrderStatusFilter.PREPARING,
+  @ApiParam({ 
+    name: 'id', 
+    description: 'ID do pedido',
+    type: 'string',
+    example: 'd79e7d79-c087-4597-8c02-304bbf83b407'
   })
   @ApiResponse({
     status: HttpStatus.OK,
-    description: 'Lista de pedidos filtrada por status',
+    description: 'Pedido finalizado com sucesso',
   })
-  async findAll(@Query('status') status?: OrderStatusFilter) {
+  @ApiResponse({
+    status: HttpStatus.BAD_REQUEST,
+    description: 'Pedido não pode ser finalizado no status atual (deve estar "preparing")',
+  })
+  @ApiResponse({
+    status: HttpStatus.NOT_FOUND,
+    description: 'Pedido não encontrado',
+  })
+  async finalizeOrder(@Param('id') id: string) {
     try {
-      const params: GetOrdersQueryParams = { status: status || OrderStatusFilter.ALL };
-      return await OrdersController.findAll(params, this.orderDataSource);
+      const updateOrderStatusDto: UpdateOrderStatusDTO = {
+        orderId: id,
+        newStatus: 'ready',
+      };
+
+      return await OrdersController.updateStatus(
+        updateOrderStatusDto,
+        this.orderDataSource,
+      );
     } catch (error) {
+      if (error.message === 'Order not found') {
+        throw new NotFoundException('Pedido não encontrado');
+      }
       throw new BadRequestException(error.message);
     }
   }
 
-  @Get('kitchen')
+  @Patch(':id/deliver')
   @ApiOperation({ 
-    summary: 'Listar pedidos para cozinha',
-    description: 'Retorna pedidos com pagamento aprovado (em preparação) + pedidos sendo preparados'
+    summary: 'Marcar pedido como entregue',
+    description: 'Finaliza o ciclo do pedido marcando como entregue ao cliente. **Regra de Negócio**: Só podemos entregar pedidos com status "ready" (prontos para entrega).'
+  })
+  @ApiParam({ 
+    name: 'id', 
+    description: 'ID do pedido',
+    type: 'string',
+    example: 'd79e7d79-c087-4597-8c02-304bbf83b407'
   })
   @ApiResponse({
     status: HttpStatus.OK,
-    description: 'Pedidos para cozinha (status: received + preparing)',
+    description: 'Pedido marcado como entregue com sucesso',
   })
-  async findKitchenOrders() {
+  @ApiResponse({
+    status: HttpStatus.BAD_REQUEST,
+    description: 'Pedido não pode ser entregue no status atual (deve estar "ready")',
+  })
+  @ApiResponse({
+    status: HttpStatus.NOT_FOUND,
+    description: 'Pedido não encontrado',
+  })
+  async deliverOrder(@Param('id') id: string) {
     try {
-      return await OrdersController.findKitchenOrders(this.orderDataSource);
-    } catch (error) {
-      throw new BadRequestException(error.message);
-    }
-  }
+      const updateOrderStatusDto: UpdateOrderStatusDTO = {
+        orderId: id,
+        newStatus: 'finished',
+      };
 
-  @Get(':id/payment-qrcode')
-  @ApiOperation({ summary: 'Gerar QR Code para pagamento do pedido' })
-  @ApiParam({ name: 'id', description: 'ID do pedido' })
-  @ApiResponse({
-    status: HttpStatus.OK,
-    description: 'QR Code para pagamento gerado',
-  })
-  async generatePaymentQRCode(@Param('id') id: string) {
-    try {
-      return await OrdersController.generatePaymentQRCode(id, this.orderDataSource);
+      return await OrdersController.updateStatus(
+        updateOrderStatusDto,
+        this.orderDataSource,
+      );
     } catch (error) {
       if (error.message === 'Order not found') {
         throw new NotFoundException('Pedido não encontrado');
