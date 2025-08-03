@@ -6,9 +6,6 @@ export class GetOrdersByStatusQuery {
     status: 'pending' | 'received' | 'preparing' | 'ready' | 'finished',
     orderGateway: OrderGateway,
   ): Promise<Order[]> {
-    // Por enquanto, como a interface não tem findByStatus,
-    // vamos simular retornando array vazio
-    // TODO: Expandir IOrderDataSource para incluir findByStatus
-    return [];
+    return await orderGateway.findByStatus(status);
   }
 }
