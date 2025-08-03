@@ -55,16 +55,14 @@ O sistema tem como principais objetivos:
   - Análise de tempo de espera
 
 ## Integrantes
-- Shayna Bauer Albuquerque (RM362653) - Discord: shaynabauer
 - Juan Pablo Neres de Lima (RM361411) - Discord: juanjohnny
 - Rafael Petherson Sampaio (RM364885) - Discord: tupanrps7477
 - Gustavo Silva Chaves Do Nascimento (RM361477) - Discord: gustavosilva2673
-- Paulo Victor Cavalcante de Lima Gomes (RM363260) - Discord: pauloc#5255
 
 ## Links Importantes
 - [Repositório GitHub](https://github.com/cavalcante001/tech-chalenge)
 - [Miro](https://miro.com/app/board/uXjVIG4piQ4=/?share_link_id=343448075485)
-- [Vídeo](https://vimeo.com/manage/videos/1089171665/127f9a6191)
+- [Vídeo]()
 
 ---
 
@@ -140,16 +138,11 @@ make clean
 
 ## Arquitetura Hexagonal (Ports and Adapters)
 
-Este projeto implementa a Arquitetura Hexagonal, também conhecida como Ports and Adapters, que é um padrão arquitetural que visa criar aplicações mais flexíveis, testáveis e independentes de frameworks externos. A arquitetura é dividida em três camadas principais:
+Este projeto implementa a Arquitetura Limpa, também conhecida como Clean Architecture, é uma forma de organizar o código de um sistema de maneira que ele fique mais desacoplado, testável, sustentável e independente de frameworks, bancos de dados, interfaces gráficas ou outros detalhes externos. A arquitetura é dividida em três camadas principais:
 
-### 1. Domínio (Núcleo da Aplicação)
-- Contém as regras de negócio e entidades principais
-- É a camada mais interna e independente
-- Não possui dependências externas
-- Exemplos:
-  - Entidades (Category, Payment, etc.)
-  - Value Objects
-  - Regras de negócio
+### 1. Interface
+- Contém os controladores, APIs, web e CLI
+- É a camada mais externa e independente
 
 ### 2. Aplicação (Casos de Uso)
 - Orquestra o fluxo entre o domínio e o mundo exterior
@@ -160,23 +153,13 @@ Este projeto implementa a Arquitetura Hexagonal, também conhecida como Ports an
   - Command/Query Handlers
   - Serviços específicos do módulo
 
-### 3. Infraestrutura (Adaptadores)
+### 3. Domínio (Entidades)
 - Implementa as interfaces definidas nas camadas internas
 - Gerencia a comunicação com o mundo exterior
 - Exemplos:
   - Adaptadores de Banco de Dados
   - Adaptadores de APIs Externas
   - Frameworks e Bibliotecas
-
-### 4. Apresentação (Presenters)
-- Responsável pela transformação e apresentação dos dados
-- Implementa a interface entre a aplicação e o mundo exterior
-- Exemplos:
-  - Controllers HTTP (REST, GraphQL)
-  - Transformadores de DTOs
-  - Serializadores de Resposta
-  - Validação de Entrada
-  - Tratamento de Erros HTTP
 
 ### Portas e Adaptadores
 
