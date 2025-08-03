@@ -12,7 +12,7 @@ export class CustomersGateway {
         return this.datasource.findAll();
     }
 
-    async findByCpf(cpf: string): Promise<Customer> {
+    async findByCpf(cpf: string): Promise<Customer | null> {
         return await this.datasource.findByCpf(cpf);
     }
 

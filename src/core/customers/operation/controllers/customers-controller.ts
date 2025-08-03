@@ -1,16 +1,19 @@
 import { ICustomerDataSource } from "src/interfaces/customer-datasource";
 import { CustomersGateway } from "../gateways/customers-gateway";
 import { CustomersPresenter } from "../presenters/customers-presenter";
-import { CustomerUseCase } from "../../usecases/customers-usecase";
 import { GetCustomerPresenter } from "../presenters/get-customer-presenter";
 import { CustomerIdPresenter } from "../presenters/customer-id-presenter";
-import { NewCustomerDto } from "../../../common/dtos/new-customer.dto";
+
+// CQRS Imports
+import { CreateCustomerUseCase, CreateCustomerDTO } from "../../usecases/commands/create-customer.usecase";
+import { GetAllCustomersQuery } from "../../usecases/queries/get-all-customers.query";
+import { GetCustomerByCpfQuery } from "../../usecases/queries/get-customer-by-cpf.query";
 
 export class CustomersController {
     static async findAll(dataSource: ICustomerDataSource) {
         const customersGateway = new CustomersGateway(dataSource);
 
-        const customers = await CustomerUseCase.findAll(customersGateway);
+        const customers = await GetAllCustomersQuery.execute(customersGateway);
 
         return CustomersPresenter.toDTO(customers);
     }
@@ -18,16 +21,19 @@ export class CustomersController {
     static async findByCpf(cpf: string, dataSource: ICustomerDataSource) {
         const customersGateway = new CustomersGateway(dataSource);
 
-        const customer = await CustomerUseCase.findByCpf(cpf, customersGateway);
+        const customer = await GetCustomerByCpfQuery.execute(cpf, customersGateway);
+
+        if (!customer) {
+            throw new Error('Customer not found');
+        }
 
         return GetCustomerPresenter.toDTO(customer);
-
     }
 
-    static async save(customer: NewCustomerDto, dataSource: ICustomerDataSource) {
+    static async save(customer: CreateCustomerDTO, dataSource: ICustomerDataSource) {
         const customerGateway = new CustomersGateway(dataSource);
 
-        const customerSaved = await CustomerUseCase.save(customer, customerGateway);
+        const customerSaved = await CreateCustomerUseCase.execute(customer, customerGateway);
 
         return CustomerIdPresenter.toDTO(customerSaved);
     }
