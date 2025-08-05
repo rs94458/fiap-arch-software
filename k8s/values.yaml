@@ -2,7 +2,7 @@
 replicaCount: 3
 
 image:
-  repository: 024409758177.dkr.ecr.us-east-1.amazonaws.com/fiap-tc-fase-2
+  repository: 102306345761.dkr.ecr.us-east-1.amazonaws.com/soat-tc
   pullPolicy: Always
   tag: "latest"
 

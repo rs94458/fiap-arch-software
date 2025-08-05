@@ -3,6 +3,8 @@ import * as dotenv from 'dotenv';
 
 dotenv.config();
 
+const isProduction = process.env.NODE_ENV === 'production';
+
 export default new DataSource({
   type: 'postgres',
   host: process.env.DATABASE_HOST || 'localhost',
@@ -11,5 +13,5 @@ export default new DataSource({
   password: process.env.DATABASE_PASSWORD || 'postgres',
   database: process.env.DATABASE_NAME || 'postgres',
   entities: [],
-  migrations: ['migrations/*.ts', 'dist/migrations/*.js'],
+  migrations: isProduction ? ['dist/migrations/*.js'] : ['migrations/*.ts'],
 });
