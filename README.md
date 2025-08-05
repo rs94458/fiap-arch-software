@@ -61,7 +61,7 @@ O sistema tem como principais objetivos:
 
 ## Links Importantes
 - [Repositório GitHub](https://github.com/cavalcante001/tech-chalenge)
-- [Miro](https://miro.com/app/board/uXjVIG4piQ4=/?share_link_id=343448075485)
+- [Miro](https://miro.com/app/live-embed/uXjVJXtfEMw=/?embedMode=view_only_without_ui&moveToViewport=-2367%2C-1743%2C12330%2C5579&embedId=628383553443)
 - [Vídeo]()
 
 ---
@@ -136,13 +136,13 @@ make migrate-create -- name=nomeDaSuaMigracao
 make clean
 ```
 
-## Arquitetura Hexagonal (Ports and Adapters)
+## Arquitetura Limpa (Clean Architecture)
 
 Este projeto implementa a Arquitetura Limpa, também conhecida como Clean Architecture, é uma forma de organizar o código de um sistema de maneira que ele fique mais desacoplado, testável, sustentável e independente de frameworks, bancos de dados, interfaces gráficas ou outros detalhes externos. A arquitetura é dividida em três camadas principais:
 
 ### 1. Interface
-- Contém os controladores, APIs, web e CLI
-- É a camada mais externa e independente
+- Responsável por receber e responder requisições externas (ex: controllers, APIs, CLI).
+- É a camada mais externa e independente.
 
 ### 2. Aplicação (Casos de Uso)
 - Orquestra o fluxo entre o domínio e o mundo exterior
@@ -154,32 +154,14 @@ Este projeto implementa a Arquitetura Limpa, também conhecida como Clean Archit
   - Serviços específicos do módulo
 
 ### 3. Domínio (Entidades)
-- Implementa as interfaces definidas nas camadas internas
-- Gerencia a comunicação com o mundo exterior
-- Exemplos:
-  - Adaptadores de Banco de Dados
-  - Adaptadores de APIs Externas
-  - Frameworks e Bibliotecas
+- Contém as entidades e regras de negócio.
+- Independente de frameworks e detalhes externos.
 
-### Portas e Adaptadores
+#### Infraestrutura(Adaptadores)
+- Implementa a comunicação com bancos de dados, APIs externas, etc.
+- Adapta as interfaces definidas nas camadas internas para tecnologias externas.
 
-#### Portas Primárias (Driving/Input)
-- Interfaces que o mundo exterior usa para se comunicar com a aplicação
-- Exemplo: Controllers HTTP, CLI Commands
-
-#### Portas Secundárias (Driven/Output)
-- Interfaces que a aplicação usa para se comunicar com o mundo exterior
-- Exemplo: Repositories, External Services
-
-#### Adaptadores Primários
-- Implementam as portas primárias
-- Exemplo: REST Controllers, GraphQL Resolvers
-
-#### Adaptadores Secundários
-- Implementam as portas secundárias
-- Exemplo: Database Repositories, External API Clients
-
-### Benefícios da Arquitetura Hexagonal
+### Benefícios da Arquitetura Limpa
 
 1. **Independência de Frameworks**
    - O domínio não depende de frameworks externos
@@ -221,31 +203,38 @@ Este projeto implementa a Arquitetura Limpa, também conhecida como Clean Archit
 
 ```
 src/
-├── common/             # Código compartilhado entre módulos
+├── common/             # Código compartilhado entre módulos (utils, exceptions, etc)
 ├── categories/         # Módulo de Categorias
-│   ├── domain/        # Camada de domínio
-│   │   └── entities/  # Entidades de domínio
-│   ├── application/   # Camada de aplicação
-│   │   ├── ports/     # Portas (interfaces)
-│   │   ├── queries/   # Query handlers (CQRS)
+│   ├── domain/         # Entidades e regras de negócio
+│   │   └── entities/
+│   │       └── category.entity.ts
+│   ├── application/    # Casos de uso, portas e CQRS
+│   │   ├── ports/
+│   │   │   └── category-repository.port.ts
+│   │   ├── queries/
+│   │   │   └── get-categories.query.ts
+│   │   ├── commands/
+│   │   │   └── create-category.command.ts
 │   │   └── categories.service.ts
-│   ├── infrastructure/# Camada de infraestrutura
-│   │   └── persistence/# Adaptadores de banco
-│   └── presenters/    # Camada de apresentação
-│       └── http/      # Controllers HTTP
-├── customers/         # Módulo de Clientes
-├── orders/           # Módulo de Pedidos
-├── products/         # Módulo de Produtos
-├── webhook/          # Módulo de Webhooks
-├── health/           # Módulo de Health Check
-├── app.module.ts     # Módulo principal
-├── app.controller.ts # Controller principal
-└── main.ts          # Ponto de entrada da aplicação
+│   ├── infrastructure/ # Implementação de adaptadores (banco, APIs, etc)
+│   │   └── persistence/
+│   │       └── category.repository.ts
+│   └── presenters/     # Camada de apresentação (controllers, DTOs)
+│       └── http/
+│           └── category.controller.ts
+├── customers/          # Módulo de Clientes (segue o mesmo padrão)
+├── orders/             # Módulo de Pedidos (segue o mesmo padrão)
+├── products/           # Módulo de Produtos (segue o mesmo padrão)
+├── webhook/            # Módulo de Webhooks (segue o mesmo padrão)
+├── health/             # Health Check
+├── app.module.ts       # Módulo principal da aplicação
+├── app.controller.ts   # Controller principal
+└── main.ts             # Ponto de entrada da aplicação
 ```
 
 ### Estrutura dos Módulos
 
-Cada módulo (categories, customers, orders, products, webhook) segue a arquitetura hexagonal:
+Cada módulo (categories, customers, orders, products, webhook) segue a arquitetura limpa:
 
 1. **Domain**
    - Contém as entidades e regras de negócio
