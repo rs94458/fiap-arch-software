@@ -26,8 +26,4 @@ RUN ls -la dist/
 EXPOSE 3000
 
 # Command to run the application
-<<<<<<< HEAD
-CMD ["node", "dist/src/main"]
-=======
 CMD ["npm", "run", "start:prod"]
->>>>>>> b47289c3d64cb9daacaf739384d373e1dbefbf2f
