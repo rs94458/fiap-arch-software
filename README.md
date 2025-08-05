@@ -61,7 +61,8 @@ O sistema tem como principais objetivos:
 
 ## Links Importantes
 - [Repositório GitHub](https://github.com/cavalcante001/tech-chalenge)
-- [Miro](https://miro.com/app/live-embed/uXjVJXtfEMw=/?embedMode=view_only_without_ui&moveToViewport=-2367%2C-1743%2C12330%2C5579&embedId=628383553443)
+- [Desenho de Fluxo](https://miro.com/app/board/uXjVJXtfEMw=/?share_link_id=247299580492)
+- [Diagrama de Infraestrutura](https://drive.google.com/file/d/12MQ86MMUuziVfoD7i3s9g8UmBE3q78vQ/view?usp=sharing)
 - [Vídeo]()
 
 ---
