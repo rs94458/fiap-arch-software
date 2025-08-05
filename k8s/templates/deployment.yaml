@@ -23,12 +23,14 @@ spec:
       {{- include "soat-tech-challenge.selectorLabels" . | nindent 6 }}
   template:
     metadata:
-      {{- with .Values.podAnnotations }}
+      {{- if or .Values.podAnnotations .Values.migration.enabled }}
       annotations:
+        {{- with .Values.podAnnotations }}
         {{- toYaml . | nindent 8 }}
-      {{- end }}
-      {{- if .Values.migration.enabled }}
+        {{- end }}
+        {{- if .Values.migration.enabled }}
         "helm.sh/hook-weight": "0"
+        {{- end }}
       {{- end }}
       labels:
         {{- include "soat-tech-challenge.labels" . | nindent 8 }}
