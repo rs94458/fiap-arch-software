@@ -42,7 +42,8 @@ jobs:
       with:
         images: ${{ env.ECR_REGISTRY }}/${{ env.ECR_REPOSITORY }}
         tags: |
-          type=semver,pattern={{version}}
+          type=sha,format=short
+          type=raw,value=latest
 
     - name: Build and push Docker image
       uses: docker/build-push-action@v5
