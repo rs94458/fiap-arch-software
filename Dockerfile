@@ -16,6 +16,9 @@ RUN npm install
 # Copy the rest of the application files
 COPY . .
 
+# Make start script executable
+RUN chmod +x start.sh
+
 # Build the NestJS application
 RUN npm run build
 
@@ -26,4 +29,4 @@ RUN ls -la dist/
 EXPOSE 3000
 
 # Command to run the application
-CMD ["npm", "run", "start:prod"]
+CMD ["./start.sh"]
