@@ -5,6 +5,7 @@ export class CategoriesPresenter {
   static toDTO(categories: Category[]): CategoryDTO[] {
     if (categories) {
       const categoriesDTO: CategoryDTO[] = categories.map((category) => ({
+        id: category.id,
         name: category.name,
       }));
       return categoriesDTO;

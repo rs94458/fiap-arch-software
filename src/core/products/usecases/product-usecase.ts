@@ -4,39 +4,61 @@ import { ProductGateway } from '../operation/gateways/product-gateway';
 import { CategoryGateway } from 'src/core/categories/operation/gateways/categories-gateway';
 import { ProductFactory } from '../entities/factories/product.factory';
 
+// Commands
+import { CreateProductUseCase } from './commands/create-product.usecase';
+import { UpdateProductUseCase, UpdateProductDTO } from './commands/update-product.usecase';
+import { DeleteProductUseCase } from './commands/delete-product.usecase';
+
+// Queries
+import { GetAllProductsQuery } from './queries/get-all-products.query';
+import { GetProductByIdQuery } from './queries/get-product-by-id.query';
+import { GetProductsByCategoryQuery } from './queries/get-products-by-category.query';
+
+// Re-export interface for compatibility
+export { UpdateProductDTO };
+
+/**
+ * Facade class that orchestrates product use cases following CQRS pattern.
+ * Each operation delegates to specific Command or Query classes, ensuring
+ * Single Responsibility Principle compliance.
+ */
 export class ProductUseCase {
-  static async findAll(ProductGateway: ProductGateway) {
-    return await ProductGateway.findAll();
+  // Query operations
+  static async findAll(productGateway: ProductGateway): Promise<Product[]> {
+    return GetAllProductsQuery.execute(productGateway);
+  }
+
+  static async findById(productGateway: ProductGateway, id: string): Promise<Product | null> {
+    return GetProductByIdQuery.execute(productGateway, id);
   }
 
   static async findByCategory(
-    ProductGateway: ProductGateway,
+    productGateway: ProductGateway,
     categoryId: string,
-  ) {
-    return await ProductGateway.findByCategory(categoryId);
+  ): Promise<Product[]> {
+    return GetProductsByCategoryQuery.execute(productGateway, categoryId);
   }
 
+  // Command operations
   static async save(
     product: NewProductDTO,
     categoryGateway: CategoryGateway,
-    ProductGateway: ProductGateway,
+    productGateway: ProductGateway,
     factory: ProductFactory,
-  ) {
-    const category = await categoryGateway.findById(product.categoryId);
+  ): Promise<Product> {
+    return CreateProductUseCase.execute(product, categoryGateway, productGateway, factory);
+  }
 
-    if (!category) {
-      throw new Error('Category not found');
-    }
+  static async update(
+    productGateway: ProductGateway,
+    categoryGateway: CategoryGateway,
+    id: string,
+    updateData: UpdateProductDTO,
+  ): Promise<Product> {
+    return UpdateProductUseCase.execute(productGateway, categoryGateway, id, updateData);
+  }
 
-    const newProduct = factory.create (
-      product.name,
-      product.description,
-      product.price,
-      product.categoryId,
-      product.stock,
-      product.image,
-    );
-
-    return await ProductGateway.save(newProduct);
+  static async delete(productGateway: ProductGateway, id: string): Promise<void> {
+    return DeleteProductUseCase.execute(productGateway, id);
   }
 }

@@ -20,8 +20,8 @@ export class ProductEntity {
     @Column({ type: 'integer', default: 0 })
     stock: number
 
-    @Column({ type: 'text', nullable: true })
-    image: string
+    @Column({ type: 'jsonb', nullable: true })
+    image: object | null
 
     @CreateDateColumn({ name: 'created_at', type: 'timestamp with time zone' })
     createdAt: Date

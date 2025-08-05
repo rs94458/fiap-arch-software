@@ -39,11 +39,16 @@ export class Product {
     }
   }
   
+  private touch(): void {
+    this._updatedAt = new Date();
+  }
+
   changeName(name: string): void {
     if (!name) {
       throw new Error('O nome do produto é obrigatório.');
     }
     this._name = name;
+    this.touch();
   }
 
   changeDescription(description: string): void {
@@ -51,6 +56,7 @@ export class Product {
       throw new Error('A descrição do produto é obrigatória.');
     }
     this._description = description;
+    this.touch();
   }
 
   changePrice(price: number): void {
@@ -60,6 +66,7 @@ export class Product {
       );
     }
     this._price = price;
+    this.touch();
   }
 
   changeCategoryId(categoryId: string): void {
@@ -67,6 +74,7 @@ export class Product {
       throw new Error('O ID da categoria é obrigatório.');
     }
     this._categoryId = categoryId;
+    this.touch();
   }
 
   changeStock(stock: ProductStock): void {
@@ -74,10 +82,12 @@ export class Product {
       throw new Error('O estoque é obrigatório.');
     }
     this._stock = stock;
+    this.touch();
   }
 
   changeImage(image: string): void {
     this._image = image;
+    this.touch();
   }
 
   get name(): string {

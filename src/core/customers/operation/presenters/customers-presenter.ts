@@ -5,6 +5,7 @@ export class CustomersPresenter {
     static toDTO(customers: Customer[]): CustomerDTO[] {
         if(customers) {
             const customersDTO: CustomerDTO[] = customers.map((customer) => ({
+                id: customer.id,
                 name: customer.name,
                 email: customer.email,
                 cpf: customer.cpf
