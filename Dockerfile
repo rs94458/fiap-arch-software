@@ -22,8 +22,13 @@ RUN chmod +x start.sh
 # Build the NestJS application
 RUN npm run build
 
-# Verify build output
+# Copy migrations and config to dist folder for production
+RUN cp -r migrations dist/
+RUN cp typeorm-cli.config.* dist/ 2>/dev/null || true
+
+# Verify build output and migrations
 RUN ls -la dist/
+RUN ls -la dist/migrations/ || echo "Migrations directory not found"
 
 # Expose the application port
 EXPOSE 3000
