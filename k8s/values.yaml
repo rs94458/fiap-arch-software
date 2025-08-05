@@ -1,5 +1,5 @@
 # Default values for soat-tech-challenge.
-replicaCount: 3
+replicaCount: 1
 
 image:
   repository: 102306345761.dkr.ecr.us-east-1.amazonaws.com/soat-tc
@@ -71,8 +71,8 @@ ingress:
 
 resources:
   limits:
-    cpu: 500m
-    memory: 512Mi
+    cpu: 260m
+    memory: 300Mi
   requests:
     cpu: 250m
     memory: 256Mi
@@ -82,7 +82,7 @@ readinessProbe: {}
 
 autoscaling:
   enabled: true
-  minReplicas: 2
+  minReplicas: 1
   maxReplicas: 10
   targetCPUUtilizationPercentage: 70
   targetMemoryUtilizationPercentage: 80
