@@ -94,6 +94,18 @@ nodeSelector: {}
 tolerations: []
 affinity: {}
 
+# Migration job configuration
+migration:
+  enabled: true
+  backoffLimit: 3
+  resources:
+    limits:
+      cpu: 200m
+      memory: 256Mi
+    requests:
+      cpu: 100m
+      memory: 128Mi
+
 # PostgreSQL dependency configuration
 postgresql:
   enabled: true

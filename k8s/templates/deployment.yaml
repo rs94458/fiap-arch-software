@@ -27,6 +27,9 @@ spec:
       annotations:
         {{- toYaml . | nindent 8 }}
       {{- end }}
+      {{- if .Values.migration.enabled }}
+        "helm.sh/hook-weight": "0"
+      {{- end }}
       labels:
         {{- include "soat-tech-challenge.labels" . | nindent 8 }}
         {{- with .Values.podLabels }}
