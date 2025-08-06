@@ -43,10 +43,13 @@ export class MercadoPagoService {
     try {
       console.log(`Gerando QR code para pedido ${request.orderId}`);
 
+      // Usar URL de notificação da variável de ambiente ou fallback
+      const notificationUrl = process.env.NOTIFICATION_URL || 'https://frank-raptor-vastly.ngrok-free.app/webhook/mercadopago';
+
       // Usar endpoint Point of Sale (POS) do Mercado Pago - mesma implementação da main
       const payload = {
         external_reference: request.orderId,
-        notification_url: 'https://frank-raptor-vastly.ngrok-free.app/webhook/mercadopago',
+        notification_url: notificationUrl,
         total_amount: request.amount,
         items: request.items?.map((item) => ({
           category: item.category,
