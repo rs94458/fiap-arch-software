@@ -358,8 +358,8 @@ O projeto inclui testes de carga usando Locust para validar a performance da apl
 - **health_check** (10%) - Health check
 
 ### Configuração Recomendada
-- **Usuários simultâneos**: 10-100
+- **Usuários simultâneos**: 10-1000
 - **Taxa de spawn**: 5-10 usuários/segundo
-- **Duração**: 5-10 minutos
+- **Duração**: 1-2 Minutos
 
 Para mais detalhes sobre os testes de carga, consulte o [README dos testes](./load-tests/README.md).
