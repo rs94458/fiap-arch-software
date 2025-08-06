@@ -45,7 +45,7 @@ configMap:
     MERCADO_PAGO_API: "https://api.mercadopago.com"
     MERCADO_PAGO_USER_ID: "2440649940118"
     MERCADO_PAGO_EXTERNAL_POS_ID: "12345885678"
-    NOTIFICATION_URL: "https://frank-raptor-vastly.ngrok-free.appaaa/webhook/mercadopago"
+    NOTIFICATION_URL: "https://frank-raptor-vastly.ngrok-free.app/webhook/mercadopago"
 
 secret:
   enabled: true
