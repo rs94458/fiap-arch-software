@@ -67,7 +67,7 @@ O sistema tem como principais objetivos:
 
 ---
 
-# Desafio SOAT Tech
+## Desafio SOAT Tech
 
 ## Como Executar o Projeto
 

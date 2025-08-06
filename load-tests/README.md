@@ -29,8 +29,8 @@ Acesse: http://localhost:8089
 
 ### 4. Configurar teste
 - **Host**: http://soat-tech-challenge.fiap.svc.cluster.local:3000
-- **Users**: 10-100
-- **Spawn rate**: 5-10 users/second
+- **Users**: 1000
+- **Spawn rate**: 10 users/second
 
 ## Cenários de teste
 
