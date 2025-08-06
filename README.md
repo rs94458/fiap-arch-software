@@ -1,4 +1,4 @@
-# Grupo 273 - Desafio SOAT Tech
+# Grupo 271 - Desafio SOAT Tech
 
 ## Sobre o Projeto
 
@@ -60,7 +60,7 @@ O sistema tem como principais objetivos:
 - Gustavo Silva Chaves Do Nascimento (RM361477) - Discord: gustavosilva2673
 
 ## Links Importantes
-- [Repositório GitHub](https://github.com/cavalcante001/tech-chalenge)
+- [Repositório GitHub](https://github.com/fiap-group-273/tech-chalenge)
 - [Desenho de Fluxo](https://miro.com/app/board/uXjVJXtfEMw=/?share_link_id=247299580492)
 - [Diagrama de Infraestrutura](https://drive.google.com/file/d/12MQ86MMUuziVfoD7i3s9g8UmBE3q78vQ/view?usp=sharing)
 - [Vídeo]()
@@ -75,6 +75,8 @@ O sistema tem como principais objetivos:
 - Docker
 - Docker Compose
 - Make (GNU Make)
+- Kubernetes (para deploy em produção)
+- Helm (para deploy em Kubernetes)
 
 #### Instalação do Make
 
@@ -101,7 +103,7 @@ sudo dnf install make
 choco install make
 ```
 
-### Passos para Execução
+### Execução Local (Docker Compose)
 
 1. Copie o arquivo de ambiente de exemplo:
 ```bash
@@ -137,15 +139,69 @@ make migrate-create -- name=nomeDaSuaMigracao
 make clean
 ```
 
+### Deploy em Kubernetes
+
+#### Pré-requisitos
+- Cluster Kubernetes configurado
+- Helm instalado
+- kubectl configurado
+
+#### Comandos de Deploy
+
+1. **Preparação do Ambiente**
+```bash
+# Verificar cluster
+kubectl cluster-info
+
+# Criar namespace
+kubectl create namespace fiap
+```
+
+2. **Deploy da Aplicação**
+```bash
+# Instalar com Helm
+helm install soat-tech-challenge ./k8s --namespace fiap --create-namespace
+
+# Verificar status
+kubectl get pods -n fiap
+```
+
+3. **Acessar a Aplicação**
+```bash
+# Port-forward para acesso local
+kubectl port-forward service/soat-tech-challenge 3000:3000 -n fiap
+```
+
+4. **Testes de Carga com Locust**
+```bash
+# Criar namespace para Locust
+kubectl create namespace locust
+
+# Aplicar ConfigMap
+kubectl apply -f load-tests/configmap.yaml
+
+# Instalar Locust
+helm repo add deliveryhero https://charts.deliveryhero.io/
+helm install locust deliveryhero/locust \
+  --namespace locust \
+  --values load-tests/values-locust.yaml
+
+# Acessar interface do Locust
+kubectl port-forward service/locust 8089:8089 -n locust
+```
+
 ## Arquitetura Limpa (Clean Architecture)
 
-Este projeto implementa a Arquitetura Limpa, também conhecida como Clean Architecture, é uma forma de organizar o código de um sistema de maneira que ele fique mais desacoplado, testável, sustentável e independente de frameworks, bancos de dados, interfaces gráficas ou outros detalhes externos. A arquitetura é dividida em três camadas principais:
+> **⚠️ Importante**: A implementação da Clean Architecture está disponível na branch `refactor/orders-in-clean-arch`. Para acessar o código com a arquitetura limpa, faça checkout nesta branch.
 
-### 1. Interface
-- Responsável por receber e responder requisições externas (ex: controllers, APIs, CLI).
-- É a camada mais externa e independente.
+Este projeto implementa a Arquitetura Limpa, também conhecida como Clean Architecture, é uma forma de organizar o código de um sistema de maneira que ele fique mais desacoplado, testável, sustentável e independente de frameworks, bancos de dados, interfaces gráficas ou outros detalhes externos. A arquitetura é dividida em camadas principais:
 
-### 2. Aplicação (Casos de Uso)
+### 1. Domínio (Core/Entities)
+- Contém as entidades e regras de negócio
+- Independente de frameworks e detalhes externos
+- Camada mais interna da aplicação
+
+### 2. Aplicação (Use Cases)
 - Orquestra o fluxo entre o domínio e o mundo exterior
 - Implementa os casos de uso da aplicação
 - Define as portas (interfaces) para comunicação com o mundo exterior
@@ -154,13 +210,13 @@ Este projeto implementa a Arquitetura Limpa, também conhecida como Clean Archit
   - Command/Query Handlers
   - Serviços específicos do módulo
 
-### 3. Domínio (Entidades)
-- Contém as entidades e regras de negócio.
-- Independente de frameworks e detalhes externos.
-
-#### Infraestrutura(Adaptadores)
+### 3. Infraestrutura (Adaptadores)
 - Implementa a comunicação com bancos de dados, APIs externas, etc.
-- Adapta as interfaces definidas nas camadas internas para tecnologias externas.
+- Adapta as interfaces definidas nas camadas internas para tecnologias externas
+
+### 4. Interface (Presenters)
+- Responsável por receber e responder requisições externas (ex: controllers, APIs, CLI)
+- É a camada mais externa e independente
 
 ### Benefícios da Arquitetura Limpa
 
@@ -186,9 +242,9 @@ Este projeto implementa a Arquitetura Limpa, também conhecida como Clean Archit
 ### Fluxo de Dados na Arquitetura
 
 1. **Entrada de Dados**
-   - Request HTTP → Presenter (Controller)
-   - Presenter valida e transforma os dados
-   - Presenter chama o caso de uso apropriado
+   - Request HTTP → Controller (Interface)
+   - Controller valida e transforma os dados
+   - Controller chama o caso de uso apropriado
 
 2. **Processamento**
    - Caso de uso orquestra a lógica de negócio
@@ -197,62 +253,55 @@ Este projeto implementa a Arquitetura Limpa, também conhecida como Clean Archit
 
 3. **Saída de Dados**
    - Domínio retorna resultado
-   - Presenter transforma o resultado em DTO
+   - Controller transforma o resultado em DTO
    - Resposta HTTP formatada e enviada
 
-### Exemplo de Implementação
+### Estrutura do Projeto
 
 ```
 src/
-├── common/             # Código compartilhado entre módulos (utils, exceptions, etc)
-├── categories/         # Módulo de Categorias
-│   ├── domain/         # Entidades e regras de negócio
-│   │   └── entities/
-│   │       └── category.entity.ts
-│   ├── application/    # Casos de uso, portas e CQRS
-│   │   ├── ports/
-│   │   │   └── category-repository.port.ts
-│   │   ├── queries/
-│   │   │   └── get-categories.query.ts
-│   │   ├── commands/
-│   │   │   └── create-category.command.ts
-│   │   └── categories.service.ts
-│   ├── infrastructure/ # Implementação de adaptadores (banco, APIs, etc)
-│   │   └── persistence/
-│   │       └── category.repository.ts
-│   └── presenters/     # Camada de apresentação (controllers, DTOs)
-│       └── http/
-│           └── category.controller.ts
-├── customers/          # Módulo de Clientes (segue o mesmo padrão)
-├── orders/             # Módulo de Pedidos (segue o mesmo padrão)
-├── products/           # Módulo de Produtos (segue o mesmo padrão)
-├── webhook/            # Módulo de Webhooks (segue o mesmo padrão)
-├── health/             # Health Check
-├── app.module.ts       # Módulo principal da aplicação
-├── app.controller.ts   # Controller principal
-└── main.ts             # Ponto de entrada da aplicação
+├── core/                   # Camada de Domínio e Aplicação
+│   ├── categories/         # Módulo de Categorias
+│   │   ├── entities/       # Entidades de domínio
+│   │   ├── operation/      # Casos de uso e controllers
+│   │   │   ├── controllers/# Controllers de domínio
+│   │   │   ├── gateways/   # Interfaces (portas)
+│   │   │   └── presenters/ # Apresentadores
+│   │   └── usecases/       # Casos de uso
+│   ├── customers/          # Módulo de Clientes
+│   ├── orders/             # Módulo de Pedidos
+│   ├── products/           # Módulo de Produtos
+│   └── common/             # Código compartilhado
+├── external/               # Camada de Infraestrutura e Interface
+│   ├── api/                # Controllers NestJS (Interface)
+│   ├── database/           # Adaptadores de banco de dados
+│   ├── gateways/           # Adaptadores de APIs externas
+│   └── providers/          # Provedores de serviços
+├── interfaces/             # Definições de interfaces
+├── app.module.ts           # Módulo principal da aplicação
+└── main.ts                 # Ponto de entrada da aplicação
 ```
 
 ### Estrutura dos Módulos
 
-Cada módulo (categories, customers, orders, products, webhook) segue a arquitetura limpa:
+Cada módulo (categories, customers, orders, products) segue a arquitetura limpa:
 
-1. **Domain**
+1. **Entities (Domínio)**
    - Contém as entidades e regras de negócio
    - Independente de frameworks externos
    - Não define interfaces externas
 
-2. **Application**
+2. **Use Cases (Aplicação)**
    - Implementa os casos de uso
    - Define as portas (interfaces) para comunicação externa
-   - Implementa o padrão CQRS com queries
+   - Implementa o padrão CQRS com commands e queries
    - Serviços específicos do módulo
 
-3. **Infrastructure**
+3. **Infrastructure (Adaptadores)**
    - Implementa os adaptadores de persistência
    - Gerencia a comunicação com o banco de dados
 
-4. **Presenters**
+4. **Presenters (Interface)**
    - Contém os controllers HTTP
    - Gerencia a apresentação dos dados
    - Implementa os endpoints REST
@@ -265,13 +314,13 @@ O projeto implementa o padrão CQRS, que separa as operações de leitura (queri
    - Responsáveis por operações de escrita
    - Modificam o estado da aplicação
    - Exemplo: Criar categoria, Atualizar pagamento
-   - Localização: `application/commands/`
+   - Localização: `usecases/commands/`
 
 2. **Queries (Consultas)**
    - Responsáveis por operações de leitura
    - Não modificam o estado
    - Exemplo: Buscar categorias, Consultar pagamento
-   - Localização: `application/queries/`
+   - Localização: `usecases/queries/`
 
 3. **Benefícios do CQRS**
    - Separação clara entre leitura e escrita
@@ -296,3 +345,21 @@ Senha: vZuULBwsJJ
 - Transações realizadas não geram cobranças reais
 - Cartões de teste disponíveis no ambiente de sandbox do Mercado Pago
 - Recomendado para desenvolvimento e testes
+
+## Testes de Carga
+
+O projeto inclui testes de carga usando Locust para validar a performance da aplicação:
+
+### Cenários de Teste
+- **get_categories** (30%) - Buscar categorias
+- **get_products** (30%) - Buscar produtos  
+- **get_customers** (20%) - Buscar clientes
+- **create_order** (10%) - Criar pedidos
+- **health_check** (10%) - Health check
+
+### Configuração Recomendada
+- **Usuários simultâneos**: 10-100
+- **Taxa de spawn**: 5-10 usuários/segundo
+- **Duração**: 5-10 minutos
+
+Para mais detalhes sobre os testes de carga, consulte o [README dos testes](./load-tests/README.md).
